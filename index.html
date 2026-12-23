@@ -135,26 +135,58 @@
       opacity: 0.95;
     }
 
-    .chip-yt {
-      background: #dc2626;
-    }
-
-    .chip-fb {
-      background: #2563eb;
-    }
-
-    .chip-ig {
-      background: linear-gradient(45deg, #d97706, #db2777, #7c3aed);
-    }
-
-    .chip-wa {
-      background: #16a34a;
-    }
+    .chip-yt { background: #dc2626; }
+    .chip-fb { background: #2563eb; }
+    .chip-ig { background: linear-gradient(45deg, #d97706, #db2777, #7c3aed); }
+    .chip-wa { background: #16a34a; }
 
     .container {
       max-width: 820px;
       margin: 0 auto;
       padding: 16px 14px 40px;
+    }
+
+    /* Introduction Box (Header ke just niche) */
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--brass);
+      border-radius: 14px;
+      padding: 15px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .intro-heading {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .intro-body {
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .intro-body.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .btn-read-more {
+      margin-top: 8px;
+      background: var(--brass);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* Search, Language & Stats Block */
@@ -204,7 +236,6 @@
       border-color: var(--teal);
     }
 
-    /* Distinct Ribbon Stats (Different from screenshot cards) */
     .stats-strip {
       display: flex;
       flex-wrap: wrap;
@@ -245,7 +276,6 @@
       border: 1px solid rgba(0, 0, 0, 0.08);
     }
 
-    /* Distinct Rectangular Tabs with Bottom Accent */
     .tab-bar {
       display: flex;
       gap: 7px;
@@ -341,7 +371,7 @@
       color: var(--text);
     }
 
-    .link-btn {
+    .link-btn, .read-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -354,11 +384,13 @@
       border-radius: 8px;
       font-weight: 700;
       font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
     }
 
-    .link-btn:hover {
-      background: var(--teal-dark);
-    }
+    .read-btn { background: var(--brass); }
+    .link-btn:hover { background: var(--teal-dark); }
+    .read-btn:hover { opacity: 0.92; }
 
     .empty-msg {
       color: var(--muted);
@@ -371,46 +403,62 @@
       grid-column: 1 / -1;
     }
 
-    /* Introduction Box */
-    .intro-card {
+    /* Read More Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 36, 37, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--brass);
+      border-top: 4px solid var(--brass);
       border-radius: 14px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      box-shadow: var(--shadow);
     }
 
-    .intro-heading {
-      font-size: 1.06rem;
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
       font-weight: 800;
-      color: var(--teal);
-      margin-bottom: 8px;
+      color: var(--teal-dark);
+      line-height: 1.4;
     }
 
-    .intro-body {
-      font-size: 0.95rem;
+    .btn-close-modal {
+      background: #e2e8f0;
       color: var(--text);
-      white-space: pre-line;
-    }
-
-    .intro-body.clamped {
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .btn-read-more {
-      margin-top: 10px;
-      background: var(--brass);
-      color: #fff;
       border: none;
-      border-radius: 7px;
+      border-radius: 8px;
       padding: 6px 12px;
-      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      margin-top: 12px;
+      font-size: 0.96rem;
+      white-space: pre-line;
+      color: var(--text);
     }
 
     .hidden {
@@ -418,19 +466,9 @@
     }
 
     @media (max-width: 540px) {
-      .site-title {
-        font-size: 1.32rem;
-      }
-
-      .logo-frame {
-        width: 64px;
-        height: 64px;
-        border-radius: 14px;
-      }
-
-      .stats-strip {
-        flex-direction: column;
-      }
+      .site-title { font-size: 1.32rem; }
+      .logo-frame { width: 64px; height: 64px; border-radius: 14px; }
+      .stats-strip { flex-direction: column; }
     }
   </style>
 </head>
@@ -463,6 +501,15 @@
   </header>
 
   <main class="container">
+    <!-- 1. Introduction sabse upar (Header ke just niche) -->
+    <section class="intro-card" id="introCard">
+      <h2 class="intro-heading">Introduction</h2>
+      <p class="intro-body" id="displayIntro">
+        Is website par aap motabar kitaabon ke links, ilmi mazameen aur zaroori fatawa aasani se padh aur dekh sakte hain.
+      </p>
+      <button type="button" class="btn-read-more hidden" id="readMoreBtn">Read More</button>
+    </section>
+
     <section class="filter-panel" aria-label="Search aur Filter">
       <input
         type="search"
@@ -499,15 +546,22 @@
     </nav>
 
     <div id="contentGrid" class="grid"></div>
-
-    <section class="intro-card" id="introCard">
-      <h2 class="intro-heading">Introduction</h2>
-      <p class="intro-body" id="displayIntro">
-        Is website par aap motabar kitaabon ke links, ilmi mazameen aur zaroori fatawa aasani se padh aur dekh sakte hain.
-      </p>
-      <button type="button" class="btn-read-more hidden" id="readMoreBtn">Read More</button>
-    </section>
   </main>
+
+  <!-- Read More Modal for Mazmoon & Fatwa -->
+  <div id="readModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="badge-row" id="modalBadges"></div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <div class="meta" id="modalMeta"></div>
+        </div>
+        <button type="button" class="btn-close-modal" id="closeModalBtn">Band Karein</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -624,6 +678,7 @@
     let activeLang = "all";
     let searchQuery = "";
     let introExpanded = false;
+    let renderedItems = [];
 
     async function loadFromCloudOrLocal() {
       try {
@@ -676,6 +731,12 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function makePreview(text, maxLen = 120) {
+      const clean = String(text || "").trim();
+      if (clean.length <= maxLen) return clean;
+      return clean.slice(0, maxLen).trim() + "...";
     }
 
     function langLabel(code) {
@@ -736,7 +797,7 @@
       } else {
         introCard.classList.remove("hidden");
         introEl.textContent = introText;
-        const isLong = introText.length > 220 || introText.split("\n").length > 4;
+        const isLong = introText.length > 220 || introText.split("\n").length > 3;
         if (isLong) {
           readMoreBtn.classList.remove("hidden");
           introEl.classList.toggle("clamped", !introExpanded);
@@ -769,33 +830,39 @@
           lang: item.lang === "ur" ? "ur" : "hi",
           title: item.title || "",
           meta: item.source || badgeText,
-          body: "",
+          preview: "",
+          fullBody: "",
           url: item.url || "",
           btnText: category === "video" ? "Bayan Dekhein" : "Link Kholein"
         });
       });
 
       state.mazmoon.forEach((item) => {
+        const fullText = item.body || "";
         items.push({
           category: "mazmoon",
           badgeText: "Mazmoon",
           lang: item.lang === "ur" ? "ur" : "hi",
-          title: item.title || "",
+          title: item.title || "Mazmoon",
           meta: item.author ? `Az: ${item.author}` : "",
-          body: item.body || "",
+          preview: makePreview(fullText, 120),
+          fullBody: fullText,
           url: "",
           btnText: ""
         });
       });
 
       state.fatawa.forEach((item) => {
+        const qText = item.question || item.title || "Fatwa";
+        const aText = item.answer || "";
         items.push({
           category: "fatwa",
           badgeText: item.topic || "Fatwa",
           lang: item.lang === "ur" ? "ur" : "hi",
-          title: item.question ? `Sawal: ${item.question}` : (item.title || "Fatwa"),
+          title: `Sawal: ${makePreview(qText, 85)}`,
           meta: item.topic ? `Topic: ${item.topic}` : "",
-          body: item.answer ? `Jawab: ${item.answer}` : "",
+          preview: aText ? `Jawab: ${makePreview(aText, 95)}` : "",
+          fullBody: `Sawal:\n${qText}\n\nJawab:\n${aText || "Jawab darj nahi hai."}`,
           url: "",
           btnText: ""
         });
@@ -813,36 +880,69 @@
       const gridEl = document.getElementById("contentGrid");
       const q = searchQuery.trim().toLowerCase();
 
-      const filtered = getAllUnifiedItems().filter((item) => {
+      renderedItems = getAllUnifiedItems().filter((item) => {
         if (activeTab !== "all" && item.category !== activeTab) return false;
         if (activeLang !== "all" && item.lang !== activeLang) return false;
         if (q) {
-          const hay = `${item.title} ${item.meta} ${item.body} ${item.badgeText}`.toLowerCase();
+          const hay = `${item.title} ${item.meta} ${item.preview} ${item.fullBody} ${item.badgeText}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      if (!filtered.length) {
+      if (!renderedItems.length) {
         gridEl.innerHTML = `<div class="empty-msg">Is selection ke mutabiq koi content nahi mila.</div>`;
         return;
       }
 
-      gridEl.innerHTML = filtered.map((item) => `
-        <article class="card">
-          <div class="badge-row">
-            <span class="badge">${escapeHtml(item.badgeText)}</span>
-            <span class="badge badge-lang">${escapeHtml(langLabel(item.lang))}</span>
-          </div>
-          <h3 class="card-title">${escapeHtml(item.title)}</h3>
-          ${item.meta ? `<div class="meta">${escapeHtml(item.meta)}</div>` : ""}
-          ${item.body ? `<p class="body-text">${escapeHtml(item.body)}</p>` : ""}
-          ${item.url && isSafeUrl(item.url)
-            ? `<a class="link-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.btnText || "Link Kholein")}</a>`
-            : ""}
-        </article>
-      `).join("");
+      gridEl.innerHTML = renderedItems.map((item, idx) => {
+        const isReadable = item.category === "mazmoon" || item.category === "fatwa";
+        return `
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge">${escapeHtml(item.badgeText)}</span>
+              <span class="badge badge-lang">${escapeHtml(langLabel(item.lang))}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(item.title)}</h3>
+            ${item.meta ? `<div class="meta">${escapeHtml(item.meta)}</div>` : ""}
+            ${item.preview ? `<p class="body-text">${escapeHtml(item.preview)}</p>` : ""}
+            ${isReadable
+              ? `<button type="button" class="read-btn" data-idx="${idx}">Read More</button>`
+              : (item.url && isSafeUrl(item.url)
+                ? `<a class="link-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.btnText || "Link Kholein")}</a>`
+                : "")}
+          </article>
+        `;
+      }).join("");
     }
+
+    function openReadModal(idx) {
+      const item = renderedItems[idx];
+      if (!item) return;
+      document.getElementById("modalBadges").innerHTML = `
+        <span class="badge">${escapeHtml(item.badgeText)}</span>
+        <span class="badge badge-lang">${escapeHtml(langLabel(item.lang))}</span>
+      `;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalMeta").textContent = item.meta;
+      document.getElementById("modalBody").textContent = item.fullBody;
+      document.getElementById("readModal").classList.remove("hidden");
+    }
+
+    function closeReadModal() {
+      document.getElementById("readModal").classList.add("hidden");
+    }
+
+    document.getElementById("contentGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".read-btn");
+      if (!btn) return;
+      openReadModal(Number(btn.dataset.idx));
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeReadModal);
+    document.getElementById("readModal").addEventListener("click", (e) => {
+      if (e.target.id === "readModal") closeReadModal();
+    });
 
     document.querySelectorAll(".tab-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
