@@ -288,6 +288,12 @@
       min-width: 0;
     }
 
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .num-badge {
       min-width: 38px;
       height: 38px;
@@ -317,6 +323,20 @@
       word-break: break-word;
     }
 
+    .btn-edit {
+      background: var(--accent);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .btn-edit:hover {
+      background: var(--accent-dark);
+    }
+
     .btn-del {
       background: var(--danger);
       color: #fff;
@@ -329,6 +349,67 @@
 
     .btn-del:hover {
       background: var(--danger-dark);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .btn-close-modal {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 6px 11px;
+      font-size: 0.85rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+    }
+
+    .btn-cancel {
+      background: #cbd5e1;
+      color: #0f172a;
     }
 
     .note {
@@ -492,9 +573,9 @@
         <button type="button" class="btn-full-blue" id="copyBackupBtn">Code Copy Karein</button>
       </section>
 
-      <!-- 4. Maujuda List (Yahan se hatayein / Delete karein) -->
+      <!-- 4. Maujuda List (Yahan se edit / delete karein) -->
       <section class="box">
-        <h2>Maujuda List (Yahan se hatayein / Delete karein)</h2>
+        <h2>Maujuda List (Yahan se edit / delete karein)</h2>
         <div class="summary-banner">
           <span id="totalItemsCount">Total Items / Kitabein: 0</span>
           <span>Naya upar | Number niche se (1, 2, 3...)</span>
@@ -506,6 +587,58 @@
       </section>
     </div>
   </main>
+
+  <!-- Edit Item Modal -->
+  <div id="editModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="editModalTitle">Item Edit Karein</h3>
+        <button type="button" class="btn-close-modal" id="closeEditModalBtn">Band Karein</button>
+      </div>
+      <form id="editItemForm">
+        <input type="hidden" id="editCol" />
+        <input type="hidden" id="editId" />
+
+        <div class="field">
+          <label for="editLang">Bhasha (Language):</label>
+          <select id="editLang">
+            <option value="hi">Hindi (hi)</option>
+            <option value="ur">Urdu (ur)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="editTitle">Title:</label>
+          <input type="text" id="editTitle" required />
+        </div>
+
+        <div class="field hidden" id="editUrlGroup">
+          <label for="editUrl">Direct Link URL:</label>
+          <input type="url" id="editUrl" placeholder="https://..." />
+        </div>
+
+        <div class="field hidden" id="editAuthorGroup">
+          <label id="editAuthorLabel" for="editAuthor">Likhnay Wala / Topic:</label>
+          <input type="text" id="editAuthor" />
+        </div>
+
+        <div class="field hidden" id="editBodyGroup">
+          <label id="editBodyLabel" for="editBody">Mazmoon / Sawal:</label>
+          <textarea id="editBody"></textarea>
+        </div>
+
+        <div class="field hidden" id="editAnswerGroup">
+          <label for="editAnswer">Jawab / Fatwa:</label>
+          <textarea id="editAnswer"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn-full-blue">Changes Save Karein</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -555,6 +688,13 @@
       fatawa: []
     };
 
+    function ensureIds(list, prefix) {
+      return (Array.isArray(list) ? list : []).map((item, idx) => ({
+        ...item,
+        id: item && item.id ? String(item.id) : `${prefix}_legacy_${idx}_${Date.now()}`
+      }));
+    }
+
     function normalizeData(rawObj) {
       const p = rawObj && typeof rawObj === "object" ? rawObj : {};
       const mergedSettings = { ...defaultData.settings, ...(p.settings || {}) };
@@ -566,9 +706,9 @@
       }
       return {
         settings: mergedSettings,
-        links: Array.isArray(p.links) ? p.links : [],
-        mazmoon: Array.isArray(p.mazmoon) ? p.mazmoon : [],
-        fatawa: Array.isArray(p.fatawa) ? p.fatawa : []
+        links: ensureIds(p.links, "lnk"),
+        mazmoon: ensureIds(p.mazmoon, "mzm"),
+        fatawa: ensureIds(p.fatawa, "ftw")
       };
     }
 
@@ -595,6 +735,7 @@
 
     document.getElementById("lockBtn").addEventListener("click", () => {
       sessionStorage.removeItem(UNLOCK_KEY);
+      closeEditModal();
       syncLockView();
     });
 
@@ -813,13 +954,127 @@
                 <div class="meta">[${esc(entry.lang)}] [${esc(entry.kind)}]</div>
               </div>
             </div>
-            <button type="button" class="btn-del" data-col="${esc(entry.col)}" data-id="${esc(entry.id)}">Hatayein</button>
+            <div class="row-actions">
+              <button type="button" class="btn-edit" data-col="${esc(entry.col)}" data-id="${esc(entry.id)}">Edit</button>
+              <button type="button" class="btn-del" data-col="${esc(entry.col)}" data-id="${esc(entry.id)}">Hatayein</button>
+            </div>
           </div>
         `;
       }).join("");
 
       buildFallbackSnippet();
     }
+
+    function openEditModal(col, id) {
+      const list = state[col];
+      if (!Array.isArray(list)) return;
+      const item = list.find((entry) => String(entry.id) === String(id));
+      if (!item) return;
+
+      document.getElementById("editCol").value = col;
+      document.getElementById("editId").value = String(item.id);
+      document.getElementById("editLang").value = item.lang || "hi";
+      document.getElementById("editTitle").value = item.title || item.question || "";
+
+      const urlGroup = document.getElementById("editUrlGroup");
+      const urlInput = document.getElementById("editUrl");
+      const authorGroup = document.getElementById("editAuthorGroup");
+      const authorLabel = document.getElementById("editAuthorLabel");
+      const authorInput = document.getElementById("editAuthor");
+      const bodyGroup = document.getElementById("editBodyGroup");
+      const bodyLabel = document.getElementById("editBodyLabel");
+      const bodyInput = document.getElementById("editBody");
+      const answerGroup = document.getElementById("editAnswerGroup");
+      const answerInput = document.getElementById("editAnswer");
+
+      urlGroup.classList.add("hidden");
+      authorGroup.classList.add("hidden");
+      bodyGroup.classList.add("hidden");
+      answerGroup.classList.add("hidden");
+      urlInput.required = false;
+
+      if (col === "links") {
+        document.getElementById("editModalTitle").textContent = "Link Edit Karein";
+        urlGroup.classList.remove("hidden");
+        urlInput.required = true;
+        urlInput.value = item.url || "";
+      } else if (col === "mazmoon") {
+        document.getElementById("editModalTitle").textContent = "Mazmoon Edit Karein";
+        authorGroup.classList.remove("hidden");
+        bodyGroup.classList.remove("hidden");
+        authorLabel.textContent = "Likhnay Wala (Optional):";
+        bodyLabel.textContent = "Mazmoon Ka Matn:";
+        authorInput.value = item.author || "";
+        bodyInput.value = item.body || "";
+      } else if (col === "fatawa") {
+        document.getElementById("editModalTitle").textContent = "Fatwa Edit Karein";
+        authorGroup.classList.remove("hidden");
+        bodyGroup.classList.remove("hidden");
+        answerGroup.classList.remove("hidden");
+        authorLabel.textContent = "Topic / Mufti:";
+        bodyLabel.textContent = "Sawal:";
+        authorInput.value = item.topic || item.author || "";
+        bodyInput.value = item.question || item.body || "";
+        answerInput.value = item.answer || "";
+      }
+
+      document.getElementById("editModalBackdrop").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModalBackdrop").classList.add("hidden");
+      document.getElementById("editItemForm").reset();
+    }
+
+    document.getElementById("closeEditModalBtn").addEventListener("click", closeEditModal);
+    document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+    document.getElementById("editModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "editModalBackdrop") closeEditModal();
+    });
+
+    document.getElementById("editItemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (sessionStorage.getItem(UNLOCK_KEY) !== "1") return;
+
+      const col = document.getElementById("editCol").value;
+      const id = document.getElementById("editId").value;
+      const lang = document.getElementById("editLang").value;
+      const title = document.getElementById("editTitle").value.trim();
+
+      if (!Array.isArray(state[col])) return;
+      const idx = state[col].findIndex((entry) => String(entry.id) === String(id));
+      if (idx === -1) return;
+
+      const current = state[col][idx];
+
+      if (col === "links") {
+        const url = document.getElementById("editUrl").value.trim();
+        if (!isSafeUrl(url)) {
+          alert("Valid http:// ya https:// link daalein.");
+          return;
+        }
+        state[col][idx] = { ...current, lang, title, url };
+      } else if (col === "mazmoon") {
+        const author = document.getElementById("editAuthor").value.trim();
+        const body = document.getElementById("editBody").value.trim();
+        state[col][idx] = { ...current, lang, title, author, body };
+      } else if (col === "fatawa") {
+        const topic = document.getElementById("editAuthor").value.trim() || "General";
+        const question = document.getElementById("editBody").value.trim() || title;
+        const answer = document.getElementById("editAnswer").value.trim() || question;
+        state[col][idx] = { ...current, lang, title, topic, question, answer };
+      }
+
+      try {
+        await saveData();
+        renderAllItemsManage();
+        closeEditModal();
+        alert("Changes save ho gayi hain.");
+      } catch (err) {
+        console.error(err);
+        alert("Edit save karte waqt Firestore error aaya.");
+      }
+    });
 
     document.getElementById("logoUrl").addEventListener("input", updateLogoPreview);
 
@@ -995,9 +1250,16 @@
     });
 
     document.addEventListener("click", async (e) => {
+      if (sessionStorage.getItem(UNLOCK_KEY) !== "1") return;
+
+      const editBtn = e.target.closest(".btn-edit");
+      if (editBtn) {
+        openEditModal(editBtn.dataset.col, editBtn.dataset.id);
+        return;
+      }
+
       const delBtn = e.target.closest(".btn-del");
       if (!delBtn) return;
-      if (sessionStorage.getItem(UNLOCK_KEY) !== "1") return;
       if (!confirm("Kya aap waqai is item ko hatana chahte hain?")) return;
 
       const col = delBtn.dataset.col;
